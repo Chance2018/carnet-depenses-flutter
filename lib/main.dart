@@ -14,6 +14,9 @@ void main() {
   ));
 }
 
+// ============================================================
+// CONFIGURATION SERVEUR MYSQL & SESSION UTILISATEUR
+// ============================================================
 class MysqlServerConfig {
   String host;
   String port;
@@ -79,6 +82,9 @@ class CurrentSession {
   bool get isAdmin => role.toLowerCase() == 'admin';
 }
 
+// ============================================================
+// SERVICE SQLITE LOCAL (SECOURS / MODE HORS LIGNE)
+// ============================================================
 class LocalSqliteBackup {
   static Database? _db;
 
@@ -127,12 +133,15 @@ class LocalSqliteBackup {
   }
 }
 
+// ============================================================
+// CLIENT API MYSQL (VIA SCRIPT PHP SUR L'ORDINATEUR)
+// ============================================================
 class MysqlApiClient {
   final MysqlServerConfig config;
 
   MysqlApiClient(this.config);
 
-  Future> callAction(
+  Future<Map<String, dynamic>> callAction(
     String action, {
     Map<String, dynamic>? payload,
   }) async {
@@ -170,6 +179,9 @@ class MysqlApiClient {
   }
 }
 
+// ============================================================
+// ETAPE 1 : INTERFACE CONNEXION SERVEUR MYSQL (PC)
+// ============================================================
 class Step1MysqlConfigScreen extends StatefulWidget {
   const Step1MysqlConfigScreen({super.key});
 
@@ -231,7 +243,7 @@ class _Step1MysqlConfigScreenState extends State<Step1MysqlConfigScreen> {
     final cfg = _buildConfig();
     if (cfg.host.isEmpty || cfg.database.isEmpty || cfg.username.isEmpty) {
       setState(() {
-        _error = 'Veuillez renseigner l\'adresse du serveur, la base et l\'utilisateur.';
+        _error = 'Veuillez renseigner l'adresse du serveur, la base et l'utilisateur.';
       });
       return;
     }
@@ -279,7 +291,7 @@ class _Step1MysqlConfigScreenState extends State<Step1MysqlConfigScreen> {
                 padding: EdgeInsets.all(12),
                 child: Text(
                   'Configurez la connexion vers votre serveur MySQL sur ordinateur (via WampServer / PHP). '
-                  'Si la base n\'existe pas encore, elle sera creee automatiquement.',
+                  'Si la base n'existe pas encore, elle sera creee automatiquement.',
                 ),
               ),
             ),
@@ -385,6 +397,9 @@ class _Step1MysqlConfigScreenState extends State<Step1MysqlConfigScreen> {
   }
 }
 
+// ============================================================
+// ETAPE 2 : CONNEXION ADMINISTRATEUR PAR DEFAUT (Admin / Admin)
+// ============================================================
 class Step2AdminLoginScreen extends StatefulWidget {
   final MysqlServerConfig config;
 
@@ -406,7 +421,7 @@ class _Step2AdminLoginScreenState extends State<Step2AdminLoginScreen> {
     final pass = _passCtrl.text;
 
     if (login.isEmpty || pass.isEmpty) {
-      setState(() => _error = 'Saisissez l\'utilisateur et le mot de passe.');
+      setState(() => _error = 'Saisissez l'utilisateur et le mot de passe.');
       return;
     }
 
@@ -473,7 +488,8 @@ class _Step2AdminLoginScreenState extends State<Step2AdminLoginScreen> {
               child: Padding(
                 padding: EdgeInsets.all(12),
                 child: Text(
-                  'Compte administrateur par defaut :\n'
+                  'Compte administrateur par defaut :
+'
                   'Utilisateur : Admin   |   Mot de passe : Admin   |   Role : admin',
                 ),
               ),
@@ -533,6 +549,9 @@ class _Step2AdminLoginScreenState extends State<Step2AdminLoginScreen> {
   }
 }
 
+// ============================================================
+// ESPACE PRINCIPAL : GESTION DES TABLES + ADMINISTRATION
+// ============================================================
 class MainWorkspaceScreen extends StatefulWidget {
   final MysqlServerConfig config;
   final CurrentSession session;
@@ -596,6 +615,10 @@ class _MainWorkspaceScreenState extends State<MainWorkspaceScreen> {
   }
 }
 
+// ============================================================
+// ONGLET 1 : GESTION DES TABLES MYSQL (personne, dette,
+// paiement_dette, cashTransaction, accounts, notebook)
+// ============================================================
 class TablesManagerTab extends StatefulWidget {
   final MysqlApiClient client;
 
@@ -607,9 +630,9 @@ class TablesManagerTab extends StatefulWidget {
 
 class _TablesManagerTabState extends State<TablesManagerTab> {
   String _selectedTable = 'personne';
-  List> _rows = [];
-  List> _personnes = [];
-  List> _dettes = [];
+  List<Map<String, dynamic>> _rows = [];
+  List<Map<String, dynamic>> _personnes = [];
+  List<Map<String, dynamic>> _dettes = [];
 
   bool _loading = false;
   String? _error;
@@ -785,7 +808,7 @@ class _TablesManagerTabState extends State<TablesManagerTab> {
             DropdownButtonFormField<String>(
               value: _typeArticle,
               decoration: const InputDecoration(
-                labelText: 'Type d\'article',
+                labelText: 'Type d'article',
                 border: OutlineInputBorder(),
               ),
               items: const ['film', 'serie', 'musique', 'autre']
@@ -1015,6 +1038,9 @@ class _TablesManagerTabState extends State<TablesManagerTab> {
   }
 }
 
+// ============================================================
+// ONGLET 2 : ADMINISTRATION (UTILISATEURS & ROLES)
+// ============================================================
 class AdminPanelTab extends StatefulWidget {
   final MysqlApiClient client;
   final CurrentSession session;
@@ -1035,7 +1061,7 @@ class _AdminPanelTabState extends State<AdminPanelTab> {
   final _passCtrl = TextEditingController();
   String _role = 'utilisateur';
 
-  List> _users = [];
+  List<Map<String, dynamic>> _users = [];
   bool _loading = false;
   String? _error;
 
@@ -1119,7 +1145,7 @@ class _AdminPanelTabState extends State<AdminPanelTab> {
               title: Text('Session active : ${widget.session.login}'),
               subtitle: Text(
                 'Role : ${widget.session.role} • '
-                '${widget.session.isAdmin ? 'Droits complets d\'administration' : 'Acces limite'}',
+                '${widget.session.isAdmin ? 'Droits complets d'administration' : 'Acces limite'}',
               ),
             ),
           ),
@@ -1148,7 +1174,7 @@ class _AdminPanelTabState extends State<AdminPanelTab> {
             const SizedBox(height: 8),
             TextField(
               controller: _passCtrl,
-              obscureText: true,
+              obscureText: _obscurePassPlaceholder(),
               decoration: const InputDecoration(
                 labelText: 'Mot de passe (defaut: 1234)',
                 border: OutlineInputBorder(),
@@ -1171,7 +1197,7 @@ class _AdminPanelTabState extends State<AdminPanelTab> {
             ElevatedButton.icon(
               onPressed: _createUser,
               icon: const Icon(Icons.person_add),
-              label: const Text('Creer l\'utilisateur'),
+              label: const Text('Creer l'utilisateur'),
             ),
           ],
           if (_error != null) ...[
@@ -1209,4 +1235,6 @@ class _AdminPanelTabState extends State<AdminPanelTab> {
       ),
     );
   }
+
+  bool _obscurePassPlaceholder() => true;
 }
